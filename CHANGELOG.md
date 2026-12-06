@@ -20,6 +20,10 @@
   - Requests are rate limited to 3 per minute per email and 20 per hour per IP.
   - Reset tokens are single-use and expire after 60 minutes.
 
+### Changed
+
+- **PHP 8.4+ is now the minimum.** The locked dependencies (Symfony 8.2) already needed PHP 8.4.1, so `composer.json` and the docs now say so.
+
 ### Fixed
 
 - **Register page layout:** the theme forced every `.row` on the auth pages to 100vh, which left huge gaps between fields, and floating labels were misplaced on grid columns. The theme also shifted the card up with `translateY(-50%)`, cutting off the top of tall forms.
@@ -70,7 +74,7 @@ The first tagged release. It upgrades the original 2023 hackathon build to Larav
 
 - **Framework and tooling:**
   - Laravel 9 → **13**.
-  - PHP 8.0 → **8.3+**.
+  - PHP 8.0 → **8.4+**.
   - PHPUnit 9 → **12**.
   - Vite 4 → **8**.
   - Bootstrap 5.0 beta → **5.3**.

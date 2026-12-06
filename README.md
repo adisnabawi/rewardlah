@@ -5,6 +5,11 @@ Employee recognition, points and rewards, with levels, streaks and achievements 
 Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
 </p>
 
+<p align="center">
+<a href="https://github.com/adisnabawi/rewardlah/actions/workflows/tests.yml"><img src="https://github.com/adisnabawi/rewardlah/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+<a href="https://github.com/adisnabawi/rewardlah/actions/workflows/lint.yml"><img src="https://github.com/adisnabawi/rewardlah/actions/workflows/lint.yml/badge.svg" alt="Lint"></a>
+</p>
+
 ---
 
 ## Screenshots
@@ -112,6 +117,8 @@ For local testing you can use Cloudflare's always-pass test keys, listed in `.en
 composer test          # or: php artisan test
 ./vendor/bin/pint      # code style
 ```
+
+GitHub Actions runs the tests on PHP 8.3 and 8.4 (`.github/workflows/tests.yml`) and checks code style with `pint --test` (`.github/workflows/lint.yml`) on every push to `main` and every pull request.
 
 The suite runs on in-memory SQLite and covers:
 - authentication

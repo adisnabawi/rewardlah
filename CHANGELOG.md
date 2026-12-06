@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Cloudflare Turnstile** on sign in, register and forgot password:
+  - Tokens are verified server-side.
+  - If Cloudflare is unreachable, the form is rejected rather than let through.
+  - It's enabled by setting `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; leave them empty to disable it.
+
 - **Forgot password:**
   - The sign-in page links to an emailed reset-link flow.
   - The response doesn't reveal whether an account exists.

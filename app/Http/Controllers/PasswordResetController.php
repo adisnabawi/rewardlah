@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\Turnstile;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,10 @@ class PasswordResetController extends Controller
 
     public function email(Request $request): RedirectResponse
     {
-        $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            ...Turnstile::rules($request->ip()),
+        ]);
 
         Password::sendResetLink($request->only('email'));
 

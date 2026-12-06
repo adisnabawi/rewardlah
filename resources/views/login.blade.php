@@ -29,6 +29,7 @@
                     </div>
                     <a href="{{ route('password.request') }}" class="small">Forgot password?</a>
                 </div>
+                <x-turnstile />
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">Sign In</button>
                 </div>

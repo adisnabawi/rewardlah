@@ -52,6 +52,7 @@ Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
 - **Rewards:** admins stock rewards, and employees redeem them with points, with a progress bar towards each one.
 - **Mentoring:** book sessions with top performers; overlapping bookings are blocked.
 - **Company admin:** manage departments and employees, and see engagement stats.
+- **Bot protection:** [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) on sign in, register and forgot password, verified server-side. If Cloudflare can't be reached, the form is rejected rather than let through.
 - **Password reset:** a "Forgot password?" link sends an emailed reset link. The response is the same whether or not the account exists, and requests are rate limited.
 - **Profile:** update your name and email, upload a profile picture (JPG, PNG or WebP, up to 2 MB), and change your password.
 - **Interactive menu:** the sidebar includes a profile card with level progress and live badges (rewards you can redeem now, upcoming bookings). It collapses on desktop (the choice is remembered) and becomes an overlay drawer on mobile.
@@ -88,6 +89,22 @@ Demo accounts created by the seeder (local only; the seeder refuses to run in pr
 | Employee | `adis@rewardlah.my` |
 
 For frontend hot reload, run `npm run dev` alongside `php artisan serve`.
+
+## Cloudflare Turnstile
+
+Turnstile is **off until you set keys**:
+
+1. Create a widget in the Cloudflare dashboard under **Turnstile**, and add your domain (plus `localhost` if you want it locally).
+2. Set the keys in `.env`:
+
+   ```dotenv
+   TURNSTILE_SITE_KEY=your-site-key
+   TURNSTILE_SECRET_KEY=your-secret-key
+   ```
+
+3. Run `php artisan config:clear` (or `php artisan optimize` in production).
+
+For local testing you can use Cloudflare's always-pass test keys, listed in `.env.example`.
 
 ## Testing
 

@@ -43,6 +43,7 @@ Your existing `.env` keeps working, but compare it with `.env.example` and updat
 | — | `APP_TIMEZONE` | Defaults to `Asia/Kuala_Lumpur` (same as before). |
 | — | `SESSION_SECURE_COOKIE=true` | **Recommended in production (HTTPS).** |
 | `PUSHER_*`, `VITE_PUSHER_*` | — | Removed, since nothing used them. |
+| — | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | *(2.0.1)* Cloudflare Turnstile keys. Leave them empty to disable Turnstile. **Recommended in production.** |
 
 If you switch to the new defaults (`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`), the tables they need are created by the new migration. Existing `file`/`sync` settings continue to work.
 

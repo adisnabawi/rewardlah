@@ -18,6 +18,7 @@
                     <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" value="{{ old('email') }}" autocomplete="email" required autofocus>
                     <label for="email">Email address</label>
                 </div>
+                <x-turnstile />
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">Email reset link</button>
                 </div>

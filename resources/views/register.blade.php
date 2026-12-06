@@ -66,6 +66,7 @@
                     <input type="checkbox" class="form-check-input" id="terms" required>
                     <label class="form-check-label" for="terms">I agree to the Terms and Conditions</label>
                 </div>
+                <x-turnstile />
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">Register</button>
                 </div>

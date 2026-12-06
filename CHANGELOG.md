@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Custom rewards:**
+  - Admins can create their own rewards: name, description, points, price, an image (JPG, PNG or WebP up to 2 MB), and optional starting stock.
+  - Each company's rewards are only visible to that company; the shared catalogue stays visible to everyone.
+  - Needs migration `2026_12_06_000003_add_company_id_to_products_table`.
+
 - **Cloudflare Turnstile** on sign in, register and forgot password:
   - Tokens are verified server-side.
   - If Cloudflare is unreachable, the form is rejected rather than let through.

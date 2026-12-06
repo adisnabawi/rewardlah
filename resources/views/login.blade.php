@@ -5,7 +5,7 @@
     <div class="card login-box-container">
         <div class="card-body">
             <div class="authent-logo">
-                <img src="{{ asset('img/logo.png') }}" alt="{{ config('app.name') }}" height="50">
+                <a href="{{ route('home') }}"><img src="{{ asset('img/logo.png') }}" alt="{{ config('app.name') }}" height="50"></a>
             </div>
             <div class="authent-text">
                 <p>Welcome to RewardLah</p>
@@ -22,9 +22,12 @@
                     <input type="password" class="form-control" id="password" placeholder="Password" name="password" autocomplete="current-password" required>
                     <label for="password">Password</label>
                 </div>
-                <div class="mb-3 form-check">
-                    <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1" @checked(old('remember'))>
-                    <label class="form-check-label" for="remember">Remember me</label>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check mb-0">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1" @checked(old('remember'))>
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+                    <a href="{{ route('password.request') }}" class="small">Forgot password?</a>
                 </div>
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">Sign In</button>

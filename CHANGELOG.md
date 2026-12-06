@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.1] - 2026-12-06
+
+### Added
+
+- **Forgot password:**
+  - The sign-in page links to an emailed reset-link flow.
+  - The response doesn't reveal whether an account exists.
+  - Requests are rate limited to 3 per minute per email and 20 per hour per IP.
+  - Reset tokens are single-use and expire after 60 minutes.
+
+### Fixed
+
+- **Register page layout:** the theme forced every `.row` on the auth pages to 100vh, which left huge gaps between fields, and floating labels were misplaced on grid columns. The theme also shifted the card up with `translateY(-50%)`, cutting off the top of tall forms.
+- The auth-page background gradient repeated in bands on tall pages.
+
 ## [2.0.0] - 2026-12-06
 
 The first tagged release. It upgrades the original 2023 hackathon build to Laravel 13, fixes a series of security issues, and redesigns the UI with gamification. See [UPGRADE.md](UPGRADE.md) for migration steps.

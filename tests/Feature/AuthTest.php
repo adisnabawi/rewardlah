@@ -75,6 +75,15 @@ class AuthTest extends TestCase
         $this->assertTrue(password_verify('secret-pass', $user->password));
     }
 
+    public function test_register_page_renders_all_fields(): void
+    {
+        $response = $this->get(route('register'))->assertOk();
+
+        foreach (['company_name', 'company_ssm', 'company_address', 'name', 'email', 'password', 'password_confirmation'] as $field) {
+            $response->assertSee('name="'.$field.'"', false);
+        }
+    }
+
     public function test_authenticated_users_cannot_see_login(): void
     {
         $this->actingAs(User::factory()->create())

@@ -254,8 +254,13 @@ h3 { font-weight: 600; }
 .progress-bar:not(.bg-success) { background: var(--rl-gradient); }
 
 /* ---------- Auth pages ---------- */
-.login-page { background: radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, .18), transparent), radial-gradient(900px 500px at 110% 110%, rgba(236, 72, 153, .14), transparent), var(--rl-bg); }
-.login-box-container { border-radius: 20px !important; }
+.login-page { min-height: 100vh; background: radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, .18), transparent), radial-gradient(900px 500px at 110% 110%, rgba(236, 72, 153, .14), transparent), var(--rl-bg); background-attachment: fixed; }
+.login-box-container { border-radius: 20px !important; margin: 40px 0; }
+/* The theme forces every .row on auth pages to 100vh (breaking form grids); only centre the outer row. */
+.login-page .container, .login-page .container .row { height: auto; }
+.login-page .container > .row { min-height: 100vh; align-items: center; }
+.login-page .container .row .login-box-container { top: auto; transform: none; }
+.login-page .form-floating > label { color: var(--rl-muted); }
 
 /* The theme's page loader is no longer used. */
 .loader { display: none !important; }

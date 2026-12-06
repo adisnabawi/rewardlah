@@ -4,76 +4,96 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\Gamification;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use PgSql\Lob;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class MentorController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $mentors = User::where('level', 2)
-            ->where('company_id', auth()->user()->company_id)
+        $user = $request->user();
+
+        $mentors = User::with('department')
+            ->where('level', User::LEVEL_EMPLOYEE)
+            ->where('company_id', $user->company_id)
+            ->whereKeyNot($user->id)
             ->orderBy('points', 'desc')
             ->limit(8)
             ->get();
 
-        return view('mentor', compact('mentors'));
+        $tiers = Gamification::tiersFor($mentors);
+
+        return view('mentor', compact('mentors', 'tiers'));
     }
 
-    public function book(Request $request)
+    public function book(Request $request): RedirectResponse
     {
-        $request->validate([
-            'mentor_id' => 'required|exists:users,id',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'points' => 'required|numeric'
+        $user = $request->user();
+
+        $data = $request->validate([
+            'mentor_id' => [
+                'required', 'integer',
+                Rule::exists('users', 'id')->where('company_id', $user->company_id),
+                Rule::notIn([$user->id]),
+            ],
+            'start_date' => ['required', 'date', 'after:now'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'points' => ['required', 'integer', 'min:1', 'max:100000'],
+            'remarks' => ['nullable', 'string', 'max:255'],
+        ], [
+            'mentor_id.exists' => 'You can\'t book a mentor from another company',
+            'mentor_id.not_in' => 'You can\'t book yourself as a mentor',
         ]);
 
-        $mentor = User::find($request->mentor_id);
-        if (auth()->user()->points < $request->points) {
-            return redirect()->back()->with('error', 'You don\'t not have enough points');
+        if ($user->points < $data['points']) {
+            return back()->withInput()->with('error', 'You do not have enough points');
         }
 
-        if ($mentor->company_id != auth()->user()->company_id) {
-            return redirect()->back()->with('error', 'You can\'t book a mentor from another company');
-        }
+        $start = Carbon::parse($data['start_date']);
+        $end = Carbon::parse($data['end_date']);
 
-        $existBooking = Booking::where('mentor_id', $mentor->id)
-            ->where('company_id', auth()->user()->company_id)
-            ->where('start_date', '<=', Carbon::parse($request->start_date))
-            ->where('end_date', '>=', Carbon::parse($request->start_date))
-            ->where('start_date', '<=', Carbon::parse($request->end_date))
-            ->where('end_date', '<=', Carbon::parse($request->end_date))
-            ->first();
-        if ($existBooking) {
-            return redirect()->back()->with('error', 'Mentor is not available for the selected date');
+        // Two ranges overlap when each one starts before the other ends.
+        $clash = Booking::where('mentor_id', $data['mentor_id'])
+            ->where('company_id', $user->company_id)
+            ->where('status', '!=', 'cancelled')
+            ->where('start_date', '<', $end)
+            ->where('end_date', '>', $start)
+            ->exists();
+
+        if ($clash) {
+            return back()->withInput()->with('error', 'Mentor is not available for the selected date');
         }
 
         try {
-            $book = new Booking();
-            $book->company_id = auth()->user()->company_id;
-            $book->mentor_id = $mentor->id;
-            $book->user_id = auth()->user()->id;
-            $book->start_date = $request->start_date;
-            $book->end_date = $request->end_date;
-            $book->points = $request->points;
-            $book->remarks = $request->remarks;
+            $book = new Booking;
+            $book->company_id = $user->company_id;
+            $book->mentor_id = $data['mentor_id'];
+            $book->user_id = $user->id;
+            $book->start_date = $start;
+            $book->end_date = $end;
+            $book->points = $data['points'];
+            $book->remarks = $data['remarks'] ?? null;
             $book->save();
-
-            return redirect()->back()->with('success', 'Booking successful');
         } catch (\Throwable $th) {
-            Log::error('Booking error: ' . $th->getMessage());
-            return redirect()->back()->with('error', 'Something went wrong');
+            Log::error('Booking error: '.$th->getMessage());
+
+            return back()->with('error', 'Something went wrong');
         }
+
+        return back()->with('success', 'Booking successful');
     }
 
-    public function list()
+    public function list(Request $request): View
     {
-        $bookings = Booking::where('user_id', auth()->user()->id)
-            ->orderBy('created_at', 'desc')
-            ->paginate();
+        $bookings = Booking::with('mentor')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate(10);
 
         return view('booking', compact('bookings'));
     }

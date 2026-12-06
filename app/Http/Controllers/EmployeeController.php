@@ -4,47 +4,66 @@ namespace App\Http\Controllers;
 
 use App\Models\Department;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $employees = User::where('company_id', auth()->user()->company_id)
-            ->where('level', 2)
+        $employees = User::with('department')
+            ->withSum('sender', 'points')
+            ->withSum('receiver', 'points')
+            ->where('company_id', $request->user()->company_id)
+            ->where('level', User::LEVEL_EMPLOYEE)
             ->orderBy('name')
-            ->paginate(8);
+            ->paginate(10);
+
         return view('employee.index', compact('employees'));
     }
 
-    public function create()
+    public function create(Request $request): View
     {
-        $departments = Department::where('company_id', auth()->user()->company_id)
+        $departments = Department::where('company_id', $request->user()->company_id)
             ->orderBy('name')
             ->get();
+
         return view('employee.create', compact('departments'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
+        $companyId = $request->user()->company_id;
+
         $data = $request->validate([
-            'name' => 'required|min:3',
-            'email' => 'required|unique:users',
-            'department_id' => 'required',
-            'password' => 'required',
+            'name' => ['required', 'string', 'min:3', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'department_id' => [
+                'required', 'integer',
+                Rule::exists('departments', 'id')->where('company_id', $companyId),
+            ],
+            'password' => ['required', Password::defaults()],
         ]);
 
         try {
-            $data['password'] = bcrypt($data['password']);
-            $data['level'] = 2;
-            $data['points'] = 0;
-            $data['company_id'] = auth()->user()->company_id;
-            User::create($data);
-            return redirect()->route('dashboard.employee')->with('success', 'Employee created successfully');
+            $employee = new User($data);
+            $employee->forceFill([
+                'level' => User::LEVEL_EMPLOYEE,
+                'points' => 0,
+                'company_id' => $companyId,
+            ])->save();
         } catch (\Throwable $th) {
-            Log::error($th);
-            return redirect()->route('dashboard.employee.create')->with('error', 'Something went wrong. Please try again later.');
+            Log::error('Create employee error: '.$th->getMessage());
+
+            return redirect()->route('dashboard.employee.create')
+                ->withInput($request->except('password'))
+                ->with('error', 'Something went wrong. Please try again later.');
         }
+
+        return redirect()->route('dashboard.employee')->with('success', 'Employee created successfully');
     }
 }

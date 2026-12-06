@@ -4,54 +4,54 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Purchase;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $products = Product::orderBy('name')
-            ->paginate(10);
+        $products = Product::orderBy('name')->paginate(9);
+
         return view('product', compact('products'));
     }
 
-    public function add(Request $request)
+    public function add(Request $request): RedirectResponse
     {
-        $request->validate([
-            'product_id' => 'required',
-            'quantity' => 'required|numeric|min:1'
+        $data = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:1000'],
         ]);
 
-        $product = Product::find($request->product_id);
-        if (!$product) {
-            return redirect()->back()->with('error', 'Product not found');
-        }
+        $user = $request->user();
 
         try {
-            DB::beginTransaction();
-            $purchase = Purchase::where('product_id', $product->id)
-                ->where('user_id', auth()->user()->id)
-                ->where('company_id', auth()->user()->company_id)
-                ->first();
-            if ($purchase) {
-                $purchase->quantity += $request->quantity;
+            DB::transaction(function () use ($data, $user) {
+                $purchase = Purchase::where('product_id', $data['product_id'])
+                    ->where('company_id', $user->company_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $purchase) {
+                    $purchase = new Purchase;
+                    $purchase->product_id = $data['product_id'];
+                    $purchase->user_id = $user->id;
+                    $purchase->company_id = $user->company_id;
+                    $purchase->quantity = 0;
+                }
+
+                $purchase->quantity += $data['quantity'];
                 $purchase->save();
-            } else {
-                $purchase = new Purchase;
-                $purchase->product_id = $product->id;
-                $purchase->user_id = auth()->user()->id;
-                $purchase->company_id = auth()->user()->company_id;
-                $purchase->quantity = $request->quantity;
-                $purchase->save();
-            }
-            DB::commit();
-            return redirect()->route('dashboard.product')->with('success', 'Product added successfully');
+            });
         } catch (\Throwable $th) {
-            DB::rollBack();
-            Log::error('Add product error: ' . $th->getMessage());
-            return redirect()->back()->with('error', 'Something went wrong');
+            Log::error('Add product error: '.$th->getMessage());
+
+            return back()->with('error', 'Something went wrong');
         }
+
+        return redirect()->route('dashboard.product')->with('success', 'Product added successfully');
     }
 }

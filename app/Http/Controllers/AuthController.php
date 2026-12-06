@@ -2,60 +2,97 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Company;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function verify(Request $request)
+    public function showLogin(): View
     {
-        $credentials = $request->only('email', 'password');
-        if (Auth::attempt($credentials)) {
-            return redirect()->route('dashboard.index');
-        } else {
-            return redirect()->back()->with('error', 'Invalid credentials');
-        }
+        return view('login');
     }
 
-    public function registerCompany(Request $request)
+    public function showRegister(): View
     {
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|unique:users',
-            'password' => 'required|confirmed|min:8',
-            'password_confirmation' => 'required|min:8',
-            'company_name' => 'required',
-            'company_address' => 'required',
-            'company_ssm' => 'required'
+        return view('register');
+    }
+
+    public function verify(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()
+                ->withInput($request->only('email', 'remember'))
+                ->with('error', 'Invalid credentials');
+        }
+
+        // Prevent session fixation.
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard.index'));
+    }
+
+    public function registerCompany(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'company_name' => ['required', 'string', 'max:255'],
+            'company_address' => ['required', 'string', 'max:255'],
+            'company_ssm' => ['required', 'string', 'max:50'],
         ]);
 
         try {
-            DB::beginTransaction();
-            $company = new Company;
-            $company->name = $request->company_name;
-            $company->address = $request->company_address;
-            $company->ssm = $request->company_ssm;
-            $company->save();
+            $user = DB::transaction(function () use ($data) {
+                $company = Company::create([
+                    'name' => $data['company_name'],
+                    'address' => $data['company_address'],
+                    'ssm' => $data['company_ssm'],
+                ]);
 
-            $user = new User();
-            $user->name = $request->name;
-            $user->email = $request->email;
-            $user->level = 1;
-            $user->password = bcrypt($request->password);
-            $user->company_id = $company->id;
-            $user->save();
-            DB::commit();
-            Auth::login($user);
+                $user = new User([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'password' => $data['password'],
+                ]);
+                $user->forceFill([
+                    'level' => User::LEVEL_ADMIN,
+                    'company_id' => $company->id,
+                ])->save();
 
-            return redirect()->route('dashboard.index');
+                return $user;
+            });
         } catch (\Throwable $th) {
-            Log::error('Register company error: ' . $th->getMessage());
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Something went wrong');
+            Log::error('Register company error: '.$th->getMessage());
+
+            return back()->withInput($request->except('password', 'password_confirmation'))
+                ->with('error', 'Something went wrong');
         }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard.index');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }

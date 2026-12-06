@@ -1,83 +1,72 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PointsController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RedeemController;
-use App\Http\Controllers\MentorController;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+// Public marketing page: features, levels and FAQ.
+Route::view('/', 'landing')->name('home');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login/verify', [AuthController::class, 'verify'])
+        ->middleware('throttle:login')
+        ->name('login.verify');
 
-Route::prefix('login')->group(function () {
-    Route::get('/', function () {
-        return view('login');
-    })->name('login');
-
-    Route::post('/verify', [AuthController::class, 'verify'])->name('login.verify');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register/store', [AuthController::class, 'registerCompany'])
+        ->middleware('throttle:register')
+        ->name('register.store');
 });
 
-Route::prefix('register')->group(function () {
-    Route::get('/', function () {
-        return view('register');
-    })->name('register');
-    Route::post('/store', [AuthController::class, 'registerCompany'])->name('register.store');
+Route::middleware('auth')->prefix('profile')->name('profile.')->group(function () {
+    Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+    Route::put('/', [ProfileController::class, 'update'])->middleware('throttle:actions')->name('update');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:actions')->name('password');
+    Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->name('avatar.destroy');
 });
 
-Route::get('/logout', function () {
-    Auth::logout();
-    return redirect()->route('login');
-})->name('logout');
-
+// Logout must be a POST so it cannot be triggered cross-site (CSRF-protected).
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->name('dashboard.')->group(function () {
-    Route::get('/',[DashboardController::class, 'index'])->name('index');
-    Route::get('/mypoints',[DashboardController::class, 'mypoints'])->name('mypoints');
-    Route::prefix('/employee')->group(function () {
-        Route::get('/',[EmployeeController::class, 'index'])->name('employee');
-        Route::get('/create', [EmployeeController::class, 'create'])->name('employee.create');
-        Route::post('/store', [EmployeeController::class, 'store'])->name('employee.store');
-    });
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('index');
+    Route::get('/mypoints', [DashboardController::class, 'mypoints'])->name('mypoints');
+    Route::get('/leaderboard', [DashboardController::class, 'leaderboard'])->name('leaderboard');
 
-    Route::prefix('/department')->group(function () {
-        Route::get('/',[DepartmentController::class, 'index'])->name('department');
-        Route::get('/create', [DepartmentController::class, 'create'])->name('department.create');
-        Route::post('/store', [DepartmentController::class, 'store'])->name('department.store');
-    });
+    Route::post('/points/send', [PointsController::class, 'send'])
+        ->middleware('throttle:actions')
+        ->name('points.send');
 
-    Route::prefix('/points')->group(function () {
-        Route::post('/send', [PointsController::class, 'send'])->name('points.send');
-    });
+    Route::get('/redeem', [RedeemController::class, 'index'])->name('redeem');
+    Route::post('/redeem/add', [RedeemController::class, 'redeem'])
+        ->middleware('throttle:actions')
+        ->name('redeem.add');
 
-    Route::prefix('/product')->group(function () {
-        Route::get('/',[ProductController::class, 'index'])->name('product');
-        Route::post('/add', [ProductController::class, 'add'])->name('product.add');
-    });
+    Route::get('/mentor', [MentorController::class, 'index'])->name('mentor');
+    Route::post('/mentor/book', [MentorController::class, 'book'])
+        ->middleware('throttle:actions')
+        ->name('mentor.book');
+    Route::get('/mentor/book/list', [MentorController::class, 'list'])->name('mentor.book.list');
 
-    Route::prefix('/redeem')->group(function () {
-        Route::get('/',[RedeemController::class, 'index'])->name('redeem');
-        Route::post('/add', [RedeemController::class, 'redeem'])->name('redeem.add');
-    });
+    // Company administration (level 1 users only).
+    Route::middleware('can:admin')->group(function () {
+        Route::get('/employee', [EmployeeController::class, 'index'])->name('employee');
+        Route::get('/employee/create', [EmployeeController::class, 'create'])->name('employee.create');
+        Route::post('/employee/store', [EmployeeController::class, 'store'])->name('employee.store');
 
-    Route::prefix('/mentor')->group(function () {
-        Route::get('/',[MentorController::class, 'index'])->name('mentor');
-        Route::post('/book', [MentorController::class, 'book'])->name('mentor.book');
-        Route::get('/book/list', [MentorController::class, 'list'])->name('mentor.book.list');
-    });
+        Route::get('/department', [DepartmentController::class, 'index'])->name('department');
+        Route::get('/department/create', [DepartmentController::class, 'create'])->name('department.create');
+        Route::post('/department/store', [DepartmentController::class, 'store'])->name('department.store');
 
-    Route::get('/leaderboard',[DashboardController::class, 'leaderboard'])->name('leaderboard');
+        Route::get('/product', [ProductController::class, 'index'])->name('product');
+        Route::post('/product/add', [ProductController::class, 'add'])->name('product.add');
+    });
 });

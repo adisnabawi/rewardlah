@@ -1,98 +1,95 @@
 @extends('layouts.app')
+@section('title', 'Leaderboard')
 @section('content')
-<div class="row">
-    <div class="col-12 col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <h3>LeaderBoard</h3>
-                <div class="row">
-                    @if (count($tops) > 0)
-                    <div class="col-md-3">
-                        <div class="card mt-4" style="box-shadow: 2px 2px 4px 2px #c7c7c7bd;">
-                            <div class="card-body">
-                                <h4 class="card-title text-center">
-                                    <img src="{{ url('img/silver.png') }}" alt="">
-                                    {{ $tops[1]['points'] }} Points
-                                </h4>
-                                <p class="text-center">
-                                    <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . $tops[1]['name'] }}" class="card-img-top" alt="{{ $tops[1]['name'] }}" style="height:100px">
-                                </p>
+@include('layouts.page-header', ['title' => 'Leaderboard', 'subtitle' => 'Top performers in your company'])
 
-                                <p class="card-text text-center">{{ $tops[1]['name'] }}</p>
-                                <p class="text-center font-weight-bold">Department <b>{{ $tops[1]['department']['name'] }}</b> </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card mt-4" style="box-shadow: 2px 2px 4px 2px #c7c7c7bd; padding-top:30px">
-                            <div class="card-body">
-                                <h4 class="card-title text-center">
-                                    <img src="{{ url('img/gold.png') }}" alt="">
-                                    {{ $tops[0]['points'] }} Points
-                                </h4>
-                                <p class="text-center">
-                                    <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . $tops[0]['name'] }}" class="card-img-top" alt="{{ $tops[0]['name'] }}" style="height:100px">
-                                </p>
+@if ($climb)
+    <div class="climb-banner mb-4">
+        <div class="climb-rank">#{{ $climb['rank'] }}</div>
+        <div class="flex-grow-1">
+            @if ($climb['rank'] === 1)
+                <b>You're at the top!</b> Keep recognising others to stay there.
+            @else
+                <b>You're ranked #{{ $climb['rank'] }}.</b>
+                Just {{ number_format($climb['gap']) }} pts to climb to #{{ $climb['rank'] - 1 }}.
+            @endif
+        </div>
+        <a href="{{ route('dashboard.mentor') }}" class="btn btn-sm btn-primary">Learn from the best</a>
+    </div>
+@endif
 
-                                <p class="card-text text-center">{{ $tops[0]['name'] }}</p>
-                                <p class="text-center font-weight-bold">Department <b>{{ $tops[0]['department']['name'] }}</b> </p>
-                            </div>
+@if ($tops->isEmpty())
+    <div class="card"><div class="card-body">@include('layouts.empty', ['icon' => 'bar-chart-2', 'message' => 'No employees on the leaderboard yet'])</div></div>
+@else
+    @php
+        // Podium order: 2nd, 1st, 3rd (only the places that exist).
+        $medals = [1 => 'silver', 0 => 'gold', 2 => 'bronze'];
+    @endphp
+    <div class="row g-4 align-items-end mb-4 podium">
+        @foreach ($medals as $index => $medal)
+            @continue(! isset($tops[$index]))
+            @php($top = $tops[$index])
+            <div class="{{ $index === 0 ? 'col-md-6 order-first order-md-0' : 'col-md-3' }}">
+                <div class="card text-center mb-0 podium-card podium-{{ $medal }} {{ $top->is(auth()->user()) ? 'is-me' : '' }}">
+                    <div class="card-body">
+                        <img src="{{ asset('img/'.$medal.'.png') }}" alt="{{ ucfirst($medal) }} medal" height="{{ $index === 0 ? 56 : 44 }}">
+                        <div class="my-3">
+                            <img src="{{ $top->avatarUrl(128) }}" alt="" class="rounded-circle" width="{{ $index === 0 ? 96 : 72 }}" height="{{ $index === 0 ? 96 : 72 }}">
                         </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card mt-4" style="box-shadow: 2px 2px 4px 2px #c7c7c7bd;">
-                            <div class="card-body">
-                                <h4 class="card-title text-center">
-                                    <img src="{{ url('img/bronze.png') }}" alt="">
-                                    {{ $tops[2]['points'] }} Points
-                                </h4>
-                                <p class="text-center">
-                                    <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . $tops[2]['name'] }}" class="card-img-top" alt="{{ $tops[2]['name'] }}" style="height:100px">
-                                </p>
-
-                                <p class="card-text text-center">{{ $tops[2]['name'] }}</p>
-                                <p class="text-center font-weight-bold">Department <b>{{ $tops[2]['department']['name'] }}</b></p>
-                            </div>
-                        </div>
-                    </div>
-                    @else
-                    <div class="col-md-12">
-                        <div class="alert alert-info mt-4" role="alert">
-                            No data found!
-                        </div>
-                    </div>
-                    @endif
-                    <div class="col-md-12 mt-4">
-                        <h4>Top 10 Employees</h4>
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Rank</th>
-                                        <th scope="col">Name</th>
-                                        <th scope="col">Points</th>
-                                        <th scope="col">Department</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($employees as $employee)
-                                    <tr>
-                                        <th scope="row">#{{ $loop->iteration + 3 }}</th>
-                                        <td>
-                                            <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . $employee->name }}" alt="{{ $employee->name }}" style="height:40px">
-                                            {{ $employee->name }}
-                                        </td>
-                                        <td>{{ $employee->points }}</td>
-                                        <td style="color: {{ $employee->department->color }}">{{ $employee->department->name }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                        <h5 class="mb-1">{{ $top->name }}</h5>
+                        <p class="text-muted small mb-2">{{ $top->department?->name ?? 'No department' }}</p>
+                        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                            <x-tier-badge :tier="$tiers[$top->id]" />
+                            <span class="badge bg-primary-subtle text-primary fs-6">{{ number_format($top->points) }} pts</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endforeach
     </div>
-</div>
+
+    @if ($employees->isNotEmpty())
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Top 10</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Level</th>
+                                <th scope="col" class="text-end">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($employees as $employee)
+                                <tr class="{{ $employee->is(auth()->user()) ? 'is-me' : '' }}">
+                                    <th scope="row" class="text-muted">#{{ $loop->iteration + 3 }}</th>
+                                    <td>
+                                        <img src="{{ $employee->avatarUrl(40) }}" alt="" class="rounded-circle me-2" width="32" height="32">
+                                        {{ $employee->name }}
+                                        @if ($employee->is(auth()->user()))
+                                            <span class="badge bg-primary ms-1">You</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($employee->department)
+                                            <span class="dept-dot" style="background: {{ $employee->department->color }}"></span>{{ $employee->department->name }}
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
+                                    <td><x-tier-badge :tier="$tiers[$employee->id]" /></td>
+                                    <td class="text-end fw-semibold">{{ number_format($employee->points) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
+@endif
 @endsection

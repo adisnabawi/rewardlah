@@ -3,48 +3,46 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class DepartmentController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $departments = Department::where('company_id', auth()->user()->company_id)
+        $departments = Department::where('company_id', $request->user()->company_id)
+            ->withCount('users')
+            ->withSum('users', 'points')
             ->orderBy('name')
-            ->paginate(5);
+            ->paginate(10);
+
         return view('department.index', compact('departments'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('department.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required',
-            'color' => 'required'
+        $companyId = $request->user()->company_id;
+
+        $data = $request->validate([
+            'name' => [
+                'required', 'string', 'max:100',
+                Rule::unique('departments', 'name')->where('company_id', $companyId),
+            ],
+            // Strict hex colour: the value is rendered inside a style attribute.
+            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ], [
+            'name.unique' => 'Department already exist',
         ]);
-        $department = Department::where('company_id', auth()->user()->company_id)
-            ->where('name', $request->name)
-            ->first();
-        if ($department) {
-            return redirect()->back()->with('error', 'Department already exist');
-        }
 
-        try {
-            $department = new Department;
-            $department->name = $request->name;
-            $department->color = $request->color;
-            $department->company_id = auth()->user()->company_id;
-            $department->save();
+        Department::create($data + ['company_id' => $companyId]);
 
-            return redirect()->route('dashboard.department')->with('success', 'Department created');
-        } catch (\Throwable $th) {
-            Log::error('Create department error: ' . $th->getMessage());
-            return redirect()->back()->with('error', 'Something went wrong');
-        }
+        return redirect()->route('dashboard.department')->with('success', 'Department created');
     }
 }

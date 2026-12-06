@@ -2,7 +2,7 @@
 
 <p align="center">
 Employee recognition, points and rewards, with levels, streaks and achievements to keep it fun.<br>
-Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
+Built with <b>Laravel 13</b> · PHP 8.4+ · Bootstrap 5.3 · Vite.
 </p>
 
 <p align="center">
@@ -67,7 +67,7 @@ Logic for levels, streaks and achievements is in [`app/Support/Gamification.php`
 
 ## Requirements
 
-- PHP **8.3+** with `pdo_mysql` (or `pdo_sqlite`), `mbstring`, `intl`
+- PHP **8.4+** with `pdo_mysql` (or `pdo_sqlite`), `mbstring`, `intl`
 - Composer 2
 - Node.js 20.19+ / 22.12+ (for Vite 8)
 - MySQL 8 / MariaDB 10.6+ (or SQLite for local development)
@@ -129,7 +129,7 @@ The suite runs on in-memory SQLite and covers:
 
 ## Upgrading from the Laravel 9 version
 
-See **[UPGRADE.md](UPGRADE.md)** for the step-by-step migration (PHP 8.3, new `.env` keys, new migrations, and behaviour changes).
+See **[UPGRADE.md](UPGRADE.md)** for the step-by-step migration (PHP 8.4, new `.env` keys, new migrations, and behaviour changes).
 
 ## Security
 

@@ -8,7 +8,7 @@ RewardLah 2.0 moves from **Laravel 9 to Laravel 13** and adopts the slim applica
 
 | | Before | Now |
 | --- | --- | --- |
-| PHP | 8.0.2+ | **8.3+** |
+| PHP | 8.0.2+ | **8.4+** |
 | Laravel | 9.x | **13.x** |
 | Node.js (build only) | 16+ | **20.19+ / 22.12+** |
 

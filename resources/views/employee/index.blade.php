@@ -1,51 +1,53 @@
 @extends('layouts.app')
+@section('title', 'Employees')
+@section('actions')
+    <a href="{{ route('dashboard.employee.create') }}" class="btn btn-primary"><i data-feather="user-plus"></i> New employee</a>
+@endsection
 @section('content')
-<div class="row">
-    <div class="col-12 col-md-12">
-        <div class="card">
-            <div class="card-body">
-                @include('layouts.message')
-                <h3>Employees</h3>
-                <div class="row">
-                    <div class="col-md-12 text-end mt-2">
-                        <a href="{{ route('dashboard.employee.create') }}" class="btn btn-info">
-                            <i data-feather="user-plus"></i> Create New Employee</a>
-                    </div>
-                    <div class="col-md-12 mt-4">
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Name</th>
-                                        <th>Email</th>
-                                        <th scope="col">Points</th>
-                                        <th class="text-center">Given Points</th>
-                                        <th class="text-center">Received Points</th>
-                                        <th scope="col">Department</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($employees as $employee)
-                                    <tr>
-                                        <td>
-                                            <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . $employee->name }}" alt="{{ $employee->name }}" style="height:40px">
-                                            {{ $employee->name }}
-                                        </td>
-                                        <td>{{ $employee->email }}</td>
-                                        <td>{{ $employee->points }}</td>
-                                        <td class="text-center">{{ $employee->sender->sum('points') }}</td>
-                                        <td class="text-center">{{ $employee->receiver->sum('points') }}</td>
-                                        <td style="color: {{ $employee->department->color }}">{{ $employee->department->name }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                            {{ $employees->links() }}
-                        </div>
-                    </div>
-                </div>
-            </div>
+@include('layouts.page-header', ['title' => 'Employees'])
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Department</th>
+                        <th scope="col" class="text-end">Points</th>
+                        <th scope="col" class="text-end">Given</th>
+                        <th scope="col" class="text-end">Received</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($employees as $employee)
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ $employee->avatarUrl(40) }}" alt="" class="rounded-circle" width="36" height="36">
+                                    <div>
+                                        <div class="fw-semibold">{{ $employee->name }}</div>
+                                        <small class="text-muted">{{ $employee->email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if ($employee->department)
+                                    <span class="dept-dot" style="background: {{ $employee->department->color }}"></span>{{ $employee->department->name }}
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
+                            <td class="text-end fw-semibold">{{ number_format($employee->points) }}</td>
+                            <td class="text-end">{{ number_format($employee->sender_sum_points ?? 0) }}</td>
+                            <td class="text-end">{{ number_format($employee->receiver_sum_points ?? 0) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5">@include('layouts.empty', ['icon' => 'users', 'message' => 'No employees yet'])</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
+        <div class="mt-3">{{ $employees->links() }}</div>
     </div>
 </div>
 @endsection

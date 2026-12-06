@@ -5,70 +5,85 @@ namespace App\Http\Controllers;
 use App\Models\Purchase;
 use App\Models\Redeem;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+use RuntimeException;
 
 class RedeemController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
+        $user = $request->user();
+
         $redeems = Redeem::with('product')
-            ->where('company_id', auth()->user()->company_id)
-            ->where('user_id', auth()->user()->id)
+            ->where('company_id', $user->company_id)
+            ->where('user_id', $user->id)
+            ->latest()
             ->get();
+
         $productPurchases = Purchase::with('product')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $user->company_id)
             ->where('quantity', '>', 0)
+            ->whereHas('product')
             ->get();
+
         return view('redeem', compact('productPurchases', 'redeems'));
     }
 
-    public function redeem(Request $request)
+    public function redeem(Request $request): RedirectResponse
     {
-        $request->validate([
-            'purchase_id' => 'required',
+        $data = $request->validate([
+            'purchase_id' => ['required', 'integer'],
         ]);
 
+        $authUser = $request->user();
+
         try {
-            DB::beginTransaction();
-            $purchase = Purchase::where('id', $request->purchase_id)
-                ->where('company_id', auth()->user()->company_id)
-                ->first();
-            if (!$purchase) {
-                return redirect()->back()->with('error', 'Invalid purchase');
-            }
+            DB::transaction(function () use ($data, $authUser) {
+                $purchase = Purchase::with('product')
+                    ->whereKey($data['purchase_id'])
+                    ->where('company_id', $authUser->company_id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($purchase->quantity <= 0) {
-                return redirect()->back()->with('error', 'Product is out of stock');
-            }
+                if (! $purchase || ! $purchase->product) {
+                    throw new RuntimeException('Invalid purchase');
+                }
 
-            if (auth()->user()->points < $purchase->product->redeem_points) {
-                return redirect()->back()->with('error', 'Insufficient points');
-            }
+                if ($purchase->quantity <= 0) {
+                    throw new RuntimeException('Product is out of stock');
+                }
 
-            $purchase->quantity = $purchase->quantity - 1;
-            $purchase->save();
+                $user = User::whereKey($authUser->id)->lockForUpdate()->firstOrFail();
+                $cost = $purchase->product->redeem_points;
 
-            $user = User::where('id', auth()->user()->id)
-                ->where('company_id', auth()->user()->company_id)
-                ->first();
-            $user->points = $user->points - ($purchase->product->redeem_points);
-            $user->save();
+                if ($user->points < $cost) {
+                    throw new RuntimeException('Insufficient points');
+                }
 
-            $redeem = new Redeem();
-            $redeem->product_id = $purchase->product_id;
-            $redeem->user_id = auth()->user()->id;
-            $redeem->company_id = auth()->user()->company_id;
-            $redeem->points = $purchase->product->redeem_points;
-            $redeem->save();
+                $purchase->decrement('quantity');
 
-            DB::commit();
-            return redirect()->back()->with('success', 'Product redeemed');
+                $user->points -= $cost;
+                $user->save();
+
+                $redeem = new Redeem;
+                $redeem->product_id = $purchase->product_id;
+                $redeem->user_id = $user->id;
+                $redeem->company_id = $user->company_id;
+                $redeem->points = $cost;
+                $redeem->save();
+            });
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         } catch (\Throwable $th) {
-            DB::rollBack();
-            Log::error('Redeem error: ' . $th->getMessage());
-            return redirect()->back()->with('error', 'Something went wrong');
+            Log::error('Redeem error: '.$th->getMessage());
+
+            return back()->with('error', 'Something went wrong');
         }
+
+        return back()->with('success', 'Product redeemed');
     }
 }

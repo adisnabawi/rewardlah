@@ -1,66 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<p align="center"><img src="public/img/logo.png" alt="RewardLah" height="56"></p>
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+Employee recognition, points and rewards, with levels, streaks and achievements to keep it fun.<br>
+Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
 </p>
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Screenshots
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Landing page** (features, levels and FAQ)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![Landing page](docs/screenshots/landing.png)
 
-## Learning Laravel
+| Employee dashboard | Admin dashboard |
+| --- | --- |
+| ![Employee dashboard with level, XP and achievements](docs/screenshots/dashboard-employee.png) | ![Admin dashboard with company engagement](docs/screenshots/dashboard-admin.png) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Leaderboard | My points |
+| --- | --- |
+| ![Leaderboard podium with tiers](docs/screenshots/leaderboard.png) | ![My points with level card and streak](docs/screenshots/my-points.png) |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| Send points | Reward & redeem |
+| --- | --- |
+| ![Send points dialog](docs/screenshots/send-points.png) | ![Rewards with progress to redeem](docs/screenshots/redeem.png) |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Mentoring | Reward store (admin) |
+| --- | --- |
+| ![Mentor cards with tiers](docs/screenshots/mentoring.png) | ![Reward store](docs/screenshots/reward-store.png) |
 
-## Laravel Sponsors
+| Profile & picture upload | Employees (admin) |
+| --- | --- |
+| ![Profile with avatar upload](docs/screenshots/profile.png) | ![Employees](docs/screenshots/employees.png) |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+| Sign in | Mobile | Mobile menu |
+| --- | --- | --- |
+| ![Sign in](docs/screenshots/login.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Mobile dashboard" width="220"> | <img src="docs/screenshots/mobile-menu.png" alt="Mobile menu drawer" width="220"> |
 
-### Premium Partners
+## Features
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+- **Recognition:** send points from your wallet to colleagues, with a short message.
+- **Gamification**
+  - **Levels:** Rookie → Bronze → Silver → Gold → Platinum → Legend, based on lifetime XP. Redeeming rewards never lowers your level.
+  - **Giving streak:** consecutive days on which you recognised someone.
+  - **Achievements:** *First Thanks*, *Generous Spirit*, *Appreciated*, *On the Podium*, *Treat Yourself* and *Lifelong Learner*.
+  - **Leaderboard:** a top-3 podium, tier badges and a "pts to climb" nudge.
+- **Rewards:** admins stock rewards, and employees redeem them with points, with a progress bar towards each one.
+- **Mentoring:** book sessions with top performers; overlapping bookings are blocked.
+- **Company admin:** manage departments and employees, and see engagement stats.
+- **Profile:** update your name and email, upload a profile picture (JPG, PNG or WebP, up to 2 MB), and change your password.
+- **Interactive menu:** the sidebar includes a profile card with level progress and live badges (rewards you can redeem now, upcoming bookings). It collapses on desktop (the choice is remembered) and becomes an overlay drawer on mobile.
+- **Landing page:** a public page at `/` with features, the level ladder, how it works, and an FAQ. The app itself lives at `/dashboard`.
 
-## Contributing
+Logic for levels, streaks and achievements is in [`app/Support/Gamification.php`](app/Support/Gamification.php). It's derived from existing data, so no extra tables are needed.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Requirements
 
-## Code of Conduct
+- PHP **8.3+** with `pdo_mysql` (or `pdo_sqlite`), `mbstring`, `intl`
+- Composer 2
+- Node.js 20.19+ / 22.12+ (for Vite 8)
+- MySQL 8 / MariaDB 10.6+ (or SQLite for local development)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Getting started
 
-## Security Vulnerabilities
+```bash
+git clone git@github.com:adisnabawi/rewardlah.git && cd rewardlah
+composer install
+cp .env.example .env        # then set DB_* values
+php artisan key:generate
+php artisan migrate --seed  # seeds a demo company
+php artisan storage:link    # serves uploaded profile pictures
+npm install && npm run build
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Demo accounts created by the seeder (local only; the seeder refuses to run in production). The password for both is `password`.
+
+| Role | Email |
+| --- | --- |
+| Company admin | `admin@rewardlah.my` |
+| Employee | `adis@rewardlah.my` |
+
+For frontend hot reload, run `npm run dev` alongside `php artisan serve`.
+
+## Testing
+
+```bash
+composer test          # or: php artisan test
+./vendor/bin/pint      # code style
+```
+
+The suite runs on in-memory SQLite and covers:
+- authentication
+- authorization
+- multi-tenant isolation
+- points, redeem and booking rules
+- gamification
+
+## Upgrading from the Laravel 9 version
+
+See **[UPGRADE.md](UPGRADE.md)** for the step-by-step migration (PHP 8.3, new `.env` keys, new migrations, and behaviour changes).
+
+## Security
+
+See [CHANGELOG.md](CHANGELOG.md#security) for the issues fixed in 2.0.0.
+
+To report a vulnerability, please contact the maintainer privately rather than opening a public issue.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT

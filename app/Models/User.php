@@ -2,64 +2,84 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * Privileged columns (level, points, wallet_points, company_id, avatar_path) are intentionally
+ * NOT mass assignable; set them explicitly with forceFill() or property access.
+ */
+#[Fillable(['name', 'email', 'password', 'department_id'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    public const LEVEL_ADMIN = 1;
+
+    public const LEVEL_EMPLOYEE = 2;
 
     /**
-     * The attributes that are mass assignable.
+     * Get the attributes that should be cast.
      *
-     * @var array<int, string>
+     * @return array<string, string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'department_id',
-        'company_id'
-    ];
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'level' => 'integer',
+            'points' => 'float',
+            'wallet_points' => 'float',
+        ];
+    }
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    public function isAdmin(): bool
+    {
+        return $this->level === self::LEVEL_ADMIN;
+    }
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
+    public function avatarUrl(int $size = 64): string
+    {
+        // Read raw: freshly created models may not have the column loaded yet.
+        $path = $this->attributes['avatar_path'] ?? null;
+        if ($path) {
+            return Storage::disk('public')->url($path);
+        }
 
-    public function department()
+        return 'https://ui-avatars.com/api/?'.http_build_query([
+            'background' => 'random',
+            'rounded' => 'true',
+            'size' => $size,
+            'name' => $this->name,
+        ]);
+    }
+
+    public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
-    public function company()
+    public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
     }
 
-    public function sender()
+    public function sender(): HasMany
     {
         return $this->hasMany(Transaction::class, 'sender_id');
     }
 
-    public function receiver()
+    public function receiver(): HasMany
     {
         return $this->hasMany(Transaction::class, 'receiver_id');
     }

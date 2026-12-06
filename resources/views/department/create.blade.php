@@ -1,31 +1,24 @@
 @extends('layouts.app')
+@section('title', 'New Department')
+@section('actions')
+    <a href="{{ route('dashboard.department') }}" class="btn btn-light"><i data-feather="arrow-left"></i> Back</a>
+@endsection
 @section('content')
-<div class="row">
-    <div class="col-12 col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <h3>Create New Department</h3>
-                @include('layouts.message')
-                <div class="row">
-                    <div class="col-md-6 mt-4">
-                        <form action="{{ route('dashboard.department.store') }}" method="post" class="form">
-                            @csrf
-                            <div class="form-group mb-3">
-                                <label for="name">Name</label>
-                                <input type="text" name="name" id="name" class="form-control" required>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label for="name">color</label>
-                                <input type="color" class="form-control form-control-color" id="exampleColorInput" name="color" value="#563d7c" title="Choose your color">
-                            </div>
-                            <div class="form-group mb-3">
-                                <button type="submit" class="btn btn-primary">Create</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+@include('layouts.page-header', ['title' => 'New department'])
+<div class="card">
+    <div class="card-body">
+        <form action="{{ route('dashboard.department.store') }}" method="POST" class="col-lg-6">
+            @csrf
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" maxlength="100" required>
             </div>
-        </div>
+            <div class="mb-4">
+                <label for="color" class="form-label">Colour</label>
+                <input type="color" class="form-control form-control-color @error('color') is-invalid @enderror" id="color" name="color" value="{{ old('color', '#7888fc') }}" title="Choose a colour">
+            </div>
+            <button type="submit" class="btn btn-primary">Create department</button>
+        </form>
     </div>
 </div>
 @endsection

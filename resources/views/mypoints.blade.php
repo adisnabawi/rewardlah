@@ -1,139 +1,129 @@
 @extends('layouts.app')
+@section('title', 'My Points')
+@section('actions')
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sendPointModal" @disabled(auth()->user()->wallet_points < 1)>
+        <i data-feather="send"></i> Send points
+    </button>
+@endsection
 @section('content')
+@include('layouts.page-header', ['title' => 'My Points', 'subtitle' => 'Recognise your colleagues and track your points'])
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
+@php $user = auth()->user(); @endphp
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card level-card mb-4">
             <div class="card-body">
-                <h3>MyPoints</h3>
-                @include('layouts.message')
-                <div class="row mt-4">
-                    <div class="col-md-4">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="card" style="box-shadow: 2px 2px 4px 2px #c7c7c7bd;">
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="margin: 0 auto;">
-                                                <img src="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . auth()->user()->name }}" alt="">
-                                            </div>
-                                            <div class="col-7">
-                                                <h4>{{ number_format(auth()->user()->points) }}
-                                                    <small style="color:#6dca6d">+{{ $percentage }}%</small>
-                                                </h4>
-                                                <p><small>Points Accumulated</small></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="card" style="box-shadow: 2px 2px 4px 2px #c7c7c7bd;">
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="margin: 0 auto;">
-                                                <i data-feather="repeat" style="font-size: 90px; margin-top: 25px"></i>
-                                            </div>
-                                            <div class="col-7">
-                                                <h4>{{ number_format(auth()->user()->wallet_points) }}</h4>
-                                                <p><small>Points you can sent</small></p>
-                                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#sendPointModal">Send Point</button>
-                                                <div class="modal fade" id="sendPointModal" tabindex="-1" aria-labelledby="sendPointLabel" aria-hidden="true" style="display: none;">
-                                                    <div class="modal-dialog">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <h5 class="modal-title" id="exampleModalLabel">Reward MyBuddy</h5>
-                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                            </div>
-                                                            <form action="{{ route('dashboard.points.send') }}" method="post" id="sendPointBuddy">
-                                                                <div class="modal-body">
-                                                                    @csrf
-                                                                    <div class="form-group mt-4">
-                                                                        <label for="">Select Employee</label>
-                                                                        <select name="employee_id" class="form-select selectpicker">
-                                                                            @foreach($employees as $employee)
-                                                                            <option value="{{ $employee->id }}" data-thumbnail="{{ 'https://ui-avatars.com/api/?background=random&rounded=true&name=' . auth()->user()->name }}">{{ $employee->name }}</option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                    </div>
-                                                                    <div class="form-group mt-4">
-                                                                        <label for="">Points Transfer</label>
-                                                                        <input type="number" name="points" class="form-control" max="100" min="1" step="1" placeholder="Enter points" required>
-                                                                    </div>
-                                                                    <div class="form-group mt-4">
-                                                                        <label for="">Remarks</label>
-                                                                        <input type="text" name="remarks" class="form-control" placeholder="Enter remarks">
-                                                                    </div>
-                                                                </div>
-                                                                <div class="modal-footer">
-                                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                                    <button type="submit" class="btn btn-primary">Send Points</button>
-                                                                </div>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="{{ $user->avatarUrl(96) }}" alt="" class="rounded-circle" width="64" height="64">
+                    <div>
+                        <div class="fs-2 fw-bold lh-sm">
+                            {{ number_format($user->points) }}
+                            @if ($percentage > 0)
+                                <small class="fs-6 text-success fw-semibold">+{{ $percentage }}% today</small>
+                            @endif
                         </div>
-                    </div>
-                    <div class="col-md-8">
-                        <h4 class="mb-4">Latest Points Transactions</h4>
-                        <div class="row mb-4">
-                            <div class="col-md-8"></div>
-                            <div class="col-md-4">
-                                <form action="" method="get" id="transactionType">
-                                    <select name="send" id="" class="form-select">
-                                        <option value="">Received</option>
-                                        <option value="1" {{ request()->get('send') == 1 ? 'selected' : '' }}>Sent</option>
-                                    </select>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <tr>
-                                    <th>Date</th>
-                                    <th class="text-center">Points {{ request()->get('send') == 1 ? 'Send' : 'Received' }}</th>
-                                    <th class="text-center">{{ request()->get('send') == 1 ? 'Send To' : 'Given By' }}</th>
-                                    <th>Remarks</th>
-                                </tr>
-                                @if($transactions->count() == 0)
-                                <tr>
-                                    <td colspan="4" class="text-center"> No Data</td>
-                                </tr>
-                                @endif
-                                @foreach($transactions as $transaction)
-                                <tr>
-                                    <td>{{ $transaction->created_at->format('d M Y') }}</td>
-                                    <td class="text-center"><i data-feather="award"></i> {{ $transaction->points }}</td>
-                                    <td class="text-center">{{ request()->get('send') == 1 ? $transaction->receiver->name : $transaction->sender->name }}</td>
-                                    <td>{{ $transaction->remarks ?? '-' }}</td>
-                                </tr>
-                                @endforeach
-                            </table>
-                            {{ $transactions->links() }}
-                        </div>
-
+                        <div class="text-muted small">Points accumulated</div>
                     </div>
                 </div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <x-tier-badge :tier="$tier" />
+                    <span class="streak-chip {{ $streak > 0 ? 'is-active' : '' }}" title="Consecutive days you recognised someone">
+                        <i data-feather="zap"></i>{{ $streak }} day streak
+                    </span>
+                </div>
+                <x-xp-bar :tier="$tier" class="xp-light" />
             </div>
+        </div>
+        <div class="card stat-card mb-0">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon text-success bg-success-subtle"><i data-feather="repeat"></i></div>
+                <div class="flex-grow-1">
+                    <div class="fs-2 fw-semibold lh-sm">{{ number_format($user->wallet_points) }}</div>
+                    <div class="text-muted small">Points you can send</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <div class="col-lg-8">
+        <div class="card mb-0">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="card-title mb-0">Latest transactions</h5>
+                    <form method="GET" action="{{ route('dashboard.mypoints') }}">
+                        <label for="send" class="visually-hidden">Transaction type</label>
+                        <select name="send" id="send" class="form-select form-select-sm" data-autosubmit>
+                            <option value="">Received</option>
+                            <option value="1" @selected($sent)>Sent</option>
+                        </select>
+                    </form>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-center">Points</th>
+                                <th>{{ $sent ? 'Sent to' : 'Given by' }}</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($transactions as $transaction)
+                                @php($other = $sent ? $transaction->receiver : $transaction->sender)
+                                <tr>
+                                    <td class="text-nowrap">{{ $transaction->created_at->format('d M Y') }}</td>
+                                    <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ $sent ? '-' : '+' }}{{ number_format($transaction->points) }}</span></td>
+                                    <td>{{ $other?->name ?? 'Deleted user' }}</td>
+                                    <td class="text-muted">{{ $transaction->remarks ?? '—' }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="4">@include('layouts.empty', ['icon' => 'inbox', 'message' => 'No transactions yet'])</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">{{ $transactions->links() }}</div>
+            </div>
         </div>
     </div>
 </div>
 
+<div class="modal fade" id="sendPointModal" tabindex="-1" aria-labelledby="sendPointLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="{{ route('dashboard.points.send') }}" method="POST">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sendPointLabel">Reward a buddy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="employee_id" class="form-label">Colleague</label>
+                        <select name="employee_id" id="employee_id" class="form-select" required>
+                            <option value="" disabled @selected(! old('employee_id'))>Select a colleague…</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}" @selected(old('employee_id') == $employee->id)>{{ $employee->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="points" class="form-label">Points</label>
+                        <input type="number" name="points" id="points" class="form-control" min="1" max="{{ (int) $user->wallet_points }}" step="1" value="{{ old('points') }}" placeholder="Enter points" required>
+                        <div class="form-text">You have {{ number_format($user->wallet_points) }} points in your wallet.</div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="remarks" class="form-label">Remarks <span class="text-muted">(optional)</span></label>
+                        <input type="text" name="remarks" id="remarks" class="form-control" maxlength="150" value="{{ old('remarks') }}" placeholder="Thanks for…">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send points</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
-
-@push('scripts')
-<script>
-    const dropdown = document.getElementById("transactionType");
-    dropdown.addEventListener("change", function() {
-        document.getElementById("transactionType").submit();
-    });
-</script>
-
-@endpush

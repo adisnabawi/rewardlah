@@ -16,7 +16,7 @@
         @endphp
         <div class="col-md-6 col-xl-4">
             <div class="card h-100 mb-0 product-card">
-                <img src="{{ asset(ltrim($purchase->product->image, '/')) }}" class="card-img-top" alt="{{ $purchase->product->name }}">
+                <img src="{{ $purchase->product->imageUrl() }}" class="card-img-top" alt="{{ $purchase->product->name }}">
                 <div class="card-body d-flex flex-column">
                     <h5 class="card-title">{{ $purchase->product->name }}</h5>
                     <p class="small text-muted mb-2">{{ $purchase->quantity }} left in stock</p>
@@ -58,7 +58,7 @@
                 @forelse ($redeems as $redeem)
                     <div class="d-flex align-items-center gap-3 py-2 {{ $loop->last ? '' : 'border-bottom' }}">
                         @if ($redeem->product)
-                            <img src="{{ asset(ltrim($redeem->product->image, '/')) }}" alt="" class="rounded-circle object-fit-cover" width="36" height="36">
+                            <img src="{{ $redeem->product->imageUrl() }}" alt="" class="rounded-circle object-fit-cover" width="36" height="36">
                         @endif
                         <div class="flex-grow-1">
                             <div>{{ $redeem->product?->name ?? 'Removed product' }}</div>

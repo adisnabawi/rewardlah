@@ -26,17 +26,20 @@
                 </a>
                 <div class="dropdown-menu dropdown-menu-end profile-drop-menu" aria-labelledby="profileDropDown">
                     <div class="dropdown-header">
-                        <div class="fw-semibold text-dark">{{ auth()->user()->name }}</div>
-                        <small class="text-muted">{{ auth()->user()->email }}</small>
+                        <img src="{{ auth()->user()->avatarUrl() }}" alt="">
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-dark text-truncate">{{ auth()->user()->name }}</div>
+                            <small class="text-muted text-truncate d-block">{{ auth()->user()->email }}</small>
+                        </div>
                     </div>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{{ route('profile.edit') }}"><i data-feather="user"></i>Profile</a>
-                    <a class="dropdown-item" href="{{ route('dashboard.mypoints') }}"><i data-feather="award"></i>My points</a>
-                    <a class="dropdown-item" href="{{ route('dashboard.mentor.book.list') }}"><i data-feather="calendar"></i>My bookings</a>
+                    <a class="dropdown-item {{ request()->routeIs('profile.*') ? 'is-active' : '' }}" href="{{ route('profile.edit') }}"><i data-feather="user"></i>Profile</a>
+                    <a class="dropdown-item {{ request()->routeIs('dashboard.mypoints') ? 'is-active' : '' }}" href="{{ route('dashboard.mypoints') }}"><i data-feather="award"></i>My points</a>
+                    <a class="dropdown-item {{ request()->routeIs('dashboard.mentor.book.list') ? 'is-active' : '' }}" href="{{ route('dashboard.mentor.book.list') }}"><i data-feather="calendar"></i>My bookings</a>
                     <div class="dropdown-divider"></div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="dropdown-item"><i data-feather="log-out"></i>Logout</button>
+                        <button type="submit" class="dropdown-item dropdown-item-danger"><i data-feather="log-out"></i>Log out</button>
                     </form>
                 </div>
             </li>

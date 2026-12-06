@@ -19,6 +19,7 @@
 
 - **Register page layout:** the theme forced every `.row` on the auth pages to 100vh, which left huge gaps between fields, and floating labels were misplaced on grid columns. The theme also shifted the card up with `translateY(-50%)`, cutting off the top of tall forms.
 - The auth-page background gradient repeated in bands on tall pages.
+- **Profile menu:** "Logout" was centred and had no icon spacing, because a theme rule padded the form and only styled icons inside links. All items now share one aligned style; the menu header shows your avatar, the current page is highlighted, and "Log out" is red.
 
 ## [2.0.0] - 2026-12-06
 

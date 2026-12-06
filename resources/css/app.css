@@ -102,8 +102,40 @@ h3 { font-weight: 600; }
     color: var(--rl-primary) !important;
 }
 .points-pill svg { width: 16px; height: 16px; }
-.profile-drop-menu form { margin: 0; }
-.profile-drop-menu button.dropdown-item { width: 100%; text-align: left; }
+.profile-drop-menu {
+    min-width: 240px;
+    padding: 8px !important;
+    border: 1px solid var(--rl-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgba(31, 35, 51, .12) !important;
+}
+.profile-drop-menu .dropdown-header { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; white-space: normal; }
+.profile-drop-menu .dropdown-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 40px; }
+.profile-drop-menu .dropdown-divider { margin: 6px 0; border-color: var(--rl-border); }
+.profile-drop-menu form { margin: 0; padding: 0 !important; }
+.profile-drop-menu .dropdown-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px !important;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--rl-text) !important;
+    font-size: .9rem;
+    text-align: left !important;
+    transition: background-color .15s ease, color .15s ease;
+}
+.profile-drop-menu .dropdown-item svg { width: 18px !important; height: 18px !important; margin: 0 !important; color: var(--rl-muted); flex: 0 0 18px; }
+.profile-drop-menu .dropdown-item:hover,
+.profile-drop-menu .dropdown-item:focus-visible { background: #f4f5fb; color: var(--rl-primary) !important; }
+.profile-drop-menu .dropdown-item:hover svg { color: var(--rl-primary); }
+.profile-drop-menu .dropdown-item.is-active { color: var(--rl-primary) !important; font-weight: 600; }
+.profile-drop-menu .dropdown-item-danger,
+.profile-drop-menu .dropdown-item-danger svg { color: #dc2626 !important; }
+.profile-drop-menu .dropdown-item-danger:hover { background: #fef2f2; }
 .accordion-menu li.active-page > a {
     background: rgba(99, 102, 241, .1) !important;
     color: var(--rl-primary) !important;

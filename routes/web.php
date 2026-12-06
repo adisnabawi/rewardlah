@@ -77,6 +77,8 @@ Route::middleware('auth')->name('dashboard.')->group(function () {
         Route::post('/department/store', [DepartmentController::class, 'store'])->name('department.store');
 
         Route::get('/product', [ProductController::class, 'index'])->name('product');
+        Route::get('/product/create', [ProductController::class, 'create'])->name('product.create');
+        Route::post('/product/store', [ProductController::class, 'store'])->name('product.store');
         Route::post('/product/add', [ProductController::class, 'add'])->name('product.add');
     });
 });

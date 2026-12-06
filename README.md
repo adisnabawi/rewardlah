@@ -118,7 +118,7 @@ composer test          # or: php artisan test
 ./vendor/bin/pint      # code style
 ```
 
-GitHub Actions runs the tests on PHP 8.3 and 8.4 (`.github/workflows/tests.yml`) and checks code style with `pint --test` (`.github/workflows/lint.yml`) on every push to `main` and every pull request.
+GitHub Actions runs the tests on PHP 8.4 and 8.5 (`.github/workflows/tests.yml`) and checks code style with `pint --test` (`.github/workflows/lint.yml`) on every push to `main` and every pull request.
 
 The suite runs on in-memory SQLite and covers:
 - authentication

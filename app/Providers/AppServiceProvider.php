@@ -53,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('password-reset', fn (Request $request) => [
+            Limit::perMinute(3)->by(Str::lower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perHour(20)->by($request->ip()),
+        ]);
+
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
 
         // Sidebar: profile level and live badge counts.

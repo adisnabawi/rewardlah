@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.0.1] - 2026-12-06
+
+### Added
+
+- **Custom rewards:**
+  - Admins can create their own rewards: name, description, points, price, an image (JPG, PNG or WebP up to 2 MB), and optional starting stock.
+  - Each company's rewards are only visible to that company; the shared catalogue stays visible to everyone.
+  - Needs migration `2026_12_06_000003_add_company_id_to_products_table`.
+
+- **Cloudflare Turnstile** on sign in, register and forgot password:
+  - Tokens are verified server-side.
+  - If Cloudflare is unreachable, the form is rejected rather than let through.
+  - It's enabled by setting `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; leave them empty to disable it.
+
+- **Forgot password:**
+  - The sign-in page links to an emailed reset-link flow.
+  - The response doesn't reveal whether an account exists.
+  - Requests are rate limited to 3 per minute per email and 20 per hour per IP.
+  - Reset tokens are single-use and expire after 60 minutes.
+
+### Fixed
+
+- **Register page layout:** the theme forced every `.row` on the auth pages to 100vh, which left huge gaps between fields, and floating labels were misplaced on grid columns. The theme also shifted the card up with `translateY(-50%)`, cutting off the top of tall forms.
+- The auth-page background gradient repeated in bands on tall pages.
+- **Profile menu:** "Logout" was centred and had no icon spacing, because a theme rule padded the form and only styled icons inside links. All items now share one aligned style; the menu header shows your avatar, the current page is highlighted, and "Log out" is red.
+
 ## [2.0.0] - 2026-12-06
 
 The first tagged release. It upgrades the original 2023 hackathon build to Laravel 13, fixes a series of security issues, and redesigns the UI with gamification. See [UPGRADE.md](UPGRADE.md) for migration steps.

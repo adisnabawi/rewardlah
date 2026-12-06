@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Cloudflare Turnstile (bot protection on sign in, register and password reset).
+    // Leave the keys empty to disable it (e.g. local development).
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];

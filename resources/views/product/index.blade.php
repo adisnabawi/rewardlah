@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Reward Store')
+@section('actions')
+    <a href="{{ route('dashboard.product.create') }}" class="btn btn-primary"><i data-feather="plus"></i> New reward</a>
+@endsection
 @section('content')
 @include('layouts.page-header', ['title' => 'Reward store', 'subtitle' => 'Stock rewards your employees can redeem with their points'])
 
@@ -7,10 +10,13 @@
     @forelse ($products as $product)
         <div class="col-md-6 col-xl-4">
             <div class="card h-100 mb-0 product-card">
-                <img src="{{ asset(ltrim($product->image, '/')) }}" class="card-img-top" alt="{{ $product->name }}">
+                <img src="{{ $product->imageUrl() }}" class="card-img-top" alt="{{ $product->name }}">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h5 class="card-title mb-0">{{ $product->name }}</h5>
+                        <h5 class="card-title mb-0">
+                            {{ $product->name }}
+                            @if ($product->company_id)<span class="badge bg-success-subtle text-success align-middle fw-normal ms-1">Custom</span>@endif
+                        </h5>
                         <span class="badge bg-primary-subtle text-primary text-nowrap">{{ number_format($product->redeem_points) }} pts</span>
                     </div>
                     <p class="card-text text-muted small">{{ Str::limit($product->description, 90) }}</p>

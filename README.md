@@ -33,9 +33,13 @@ Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
 | --- | --- |
 | ![Profile with avatar upload](docs/screenshots/profile.png) | ![Employees](docs/screenshots/employees.png) |
 
-| Sign in | Mobile | Mobile menu |
+| Sign in | Register | Forgot password |
 | --- | --- | --- |
-| ![Sign in](docs/screenshots/login.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Mobile dashboard" width="220"> | <img src="docs/screenshots/mobile-menu.png" alt="Mobile menu drawer" width="220"> |
+| ![Sign in](docs/screenshots/login.png) | ![Register company](docs/screenshots/register.png) | ![Forgot password](docs/screenshots/forgot-password.png) |
+
+| Mobile | Mobile menu |
+| --- | --- |
+| <img src="docs/screenshots/mobile-dashboard.png" alt="Mobile dashboard" width="220"> | <img src="docs/screenshots/mobile-menu.png" alt="Mobile menu drawer" width="220"> |
 
 ## Features
 
@@ -48,6 +52,8 @@ Built with <b>Laravel 13</b> · PHP 8.3+ · Bootstrap 5.3 · Vite.
 - **Rewards:** admins stock rewards, and employees redeem them with points, with a progress bar towards each one.
 - **Mentoring:** book sessions with top performers; overlapping bookings are blocked.
 - **Company admin:** manage departments and employees, and see engagement stats.
+- **Bot protection:** [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) on sign in, register and forgot password, verified server-side. If Cloudflare can't be reached, the form is rejected rather than let through.
+- **Password reset:** a "Forgot password?" link sends an emailed reset link. The response is the same whether or not the account exists, and requests are rate limited.
 - **Profile:** update your name and email, upload a profile picture (JPG, PNG or WebP, up to 2 MB), and change your password.
 - **Interactive menu:** the sidebar includes a profile card with level progress and live badges (rewards you can redeem now, upcoming bookings). It collapses on desktop (the choice is remembered) and becomes an overlay drawer on mobile.
 - **Landing page:** a public page at `/` with features, the level ladder, how it works, and an FAQ. The app itself lives at `/dashboard`.
@@ -70,6 +76,7 @@ cp .env.example .env        # then set DB_* values
 php artisan key:generate
 php artisan migrate --seed  # seeds a demo company
 php artisan storage:link    # serves uploaded profile pictures
+# Password-reset emails use MAIL_* settings (MAIL_MAILER=log writes them to storage/logs locally)
 npm install && npm run build
 php artisan serve
 ```
@@ -82,6 +89,22 @@ Demo accounts created by the seeder (local only; the seeder refuses to run in pr
 | Employee | `adis@rewardlah.my` |
 
 For frontend hot reload, run `npm run dev` alongside `php artisan serve`.
+
+## Cloudflare Turnstile
+
+Turnstile is **off until you set keys**:
+
+1. Create a widget in the Cloudflare dashboard under **Turnstile**, and add your domain (plus `localhost` if you want it locally).
+2. Set the keys in `.env`:
+
+   ```dotenv
+   TURNSTILE_SITE_KEY=your-site-key
+   TURNSTILE_SECRET_KEY=your-secret-key
+   ```
+
+3. Run `php artisan config:clear` (or `php artisan optimize` in production).
+
+For local testing you can use Cloudflare's always-pass test keys, listed in `.env.example`.
 
 ## Testing
 

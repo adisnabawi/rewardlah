@@ -43,6 +43,7 @@ Your existing `.env` keeps working, but compare it with `.env.example` and updat
 | — | `APP_TIMEZONE` | Defaults to `Asia/Kuala_Lumpur` (same as before). |
 | — | `SESSION_SECURE_COOKIE=true` | **Recommended in production (HTTPS).** |
 | `PUSHER_*`, `VITE_PUSHER_*` | — | Removed, since nothing used them. |
+| — | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | *(2.0.1)* Cloudflare Turnstile keys. Leave them empty to disable Turnstile. **Recommended in production.** |
 
 If you switch to the new defaults (`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`), the tables they need are created by the new migration. Existing `file`/`sync` settings continue to work.
 
@@ -55,6 +56,7 @@ If you switch to the new defaults (`SESSION_DRIVER=database`, `CACHE_STORE=datab
 | `2026_12_06_000000_add_laravel_13_framework_tables` | Creates `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches` and `password_reset_tokens`, only where they're missing. The old `password_resets` table is left untouched; drop it manually if you like. |
 | `2026_12_06_000001_add_indexes_for_company_scoped_queries` | Adds indexes for company-scoped lookups on `users`, `transactions`, `departments`, `purchases`, `redeems` and `bookings`. |
 | `2026_12_06_000002_add_avatar_path_to_users_table` | Adds a nullable `users.avatar_path` column for profile pictures. |
+| `2026_12_06_000003_add_company_id_to_products_table` | *(2.0.1)* Adds a nullable, indexed `products.company_id`. Existing products stay in the shared catalogue. |
 
 No existing columns are changed and no data is modified.
 

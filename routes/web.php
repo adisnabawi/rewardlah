@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\MentorController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PointsController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -19,6 +20,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login/verify', [AuthController::class, 'verify'])
         ->middleware('throttle:login')
         ->name('login.verify');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])
+        ->middleware('throttle:password-reset')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:password-reset')
+        ->name('password.update');
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register/store', [AuthController::class, 'registerCompany'])
@@ -67,6 +77,8 @@ Route::middleware('auth')->name('dashboard.')->group(function () {
         Route::post('/department/store', [DepartmentController::class, 'store'])->name('department.store');
 
         Route::get('/product', [ProductController::class, 'index'])->name('product');
+        Route::get('/product/create', [ProductController::class, 'create'])->name('product.create');
+        Route::post('/product/store', [ProductController::class, 'store'])->name('product.store');
         Route::post('/product/add', [ProductController::class, 'add'])->name('product.add');
     });
 });
